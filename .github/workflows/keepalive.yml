@@ -1,0 +1,19 @@
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: "37 14 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  ping:
+    if: ${{ vars.SITE_URL != '' }}
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping keepalive endpoint
+        run: |
+          body=$(curl -sf "${SITE_URL%/}/api/keepalive")
+          echo "$body"
+          echo "$body" | grep -q '"ok":true'
